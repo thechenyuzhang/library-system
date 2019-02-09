@@ -4,6 +4,7 @@
 /* Starter code - DO NOT edit the code below. */
 /*-----------------------------------------------------------*/
 
+// NOTE: refreshing will reset the data
 // global counts
 let numberOfBooks = 0; // total number of books
 let numberOfPatrons = 0; // total number of patrons
@@ -102,11 +103,14 @@ patronEntries.addEventListener('click', returnBookToLibrary)
 function addNewBookToBookList(e) {
 	e.preventDefault();
 
-	// Add book book to global array
-
-
+	// Add book book to global array - libraryBooks
+	const newBookName = document.querySelector("#newBookName").value;
+	const newBookAuthor = document.querySelector("#newBookAuthor").value;
+	const newBookGenre = document.querySelector("#newBookGenre").value;
+	const newBook = new Book(newBookName, newBookAuthor, newBookGenre);
+	libraryBooks.push(newBook);
 	// Call addBookToLibraryTable properly to add book to the DOM
-	
+	addBookToLibraryTable(newBook);
 }
 
 // Changes book patron information, and calls 
@@ -167,8 +171,31 @@ function getBookInfo(e) {
 
 // Adds a book to the library table.
 function addBookToLibraryTable(book) {
-	// Add code here
+	// Add code here - bookTable
 
+	// strong tag
+	const strongTag = document.createElement('strong');
+
+	// create the DOM elemlents
+	const tableRow = document.createElement('tr');
+	const bookIdEntry = document.createElement('td');
+	const bookTitleEntry = document.createElement('td');
+	const patronCardNumberEntry = document.createElement('td');
+	const bookID = document.createTextNode(book.bookId);
+	const bookTitle = document.createTextNode(book.title);
+
+	// append the text node to the DOM
+	bookIdEntry.appendChild(bookID);
+	bookTitleEntry.appendChild(strongTag);
+	strongTag.appendChild(bookTitle);
+
+	// append the elemnts to the tableRow
+	tableRow.appendChild(bookIdEntry);
+	tableRow.appendChild(bookTitleEntry);
+	tableRow.appendChild(patronCardNumberEntry);
+	
+	// append the new table entry to the bookTable
+	bookTable.appendChild(tableRow);
 }
 
 
