@@ -1,5 +1,5 @@
 /* E2 Library - JS */
-
+'use strict';
 /*-----------------------------------------------------------*/
 /* Starter code - DO NOT edit the code below. */
 /*-----------------------------------------------------------*/
@@ -104,9 +104,9 @@ function addNewBookToBookList(e) {
 	e.preventDefault();
 
 	// Add book book to global array - libraryBooks
-	const newBookName = document.querySelector("#newBookName").value;
-	const newBookAuthor = document.querySelector("#newBookAuthor").value;
-	const newBookGenre = document.querySelector("#newBookGenre").value;
+	const newBookName = e.target.querySelector("#newBookName").value;
+	const newBookAuthor = e.target.querySelector("#newBookAuthor").value;
+	const newBookGenre = e.target.querySelector("#newBookGenre").value;
 	const newBook = new Book(newBookName, newBookAuthor, newBookGenre);
 	libraryBooks.push(newBook);
 	// Call addBookToLibraryTable properly to add book to the DOM
@@ -118,30 +118,47 @@ function loanBookToPatron(e) {
 	e.preventDefault();
 
 	// Get correct book and patron
-
+	const bookId = e.target.querySelector("#loanBookId").value;
+	const cardNumber  = e.target.querySelector("#loanCardNum").value;
+	
+	const book = libraryBooks.find(function(element) {return element.bookId == bookId;});
+	const patron = patrons.find(function(element) {return element.cardNumber == cardNumber;});
 
 	// Add patron to the book's patron property
-	
+	book.patron = patron;
 
 	// Add book to the patron's book table in the DOM by calling addBookToPatronLoans()
-	
+	addBookToPatronLoans(book);
 
 	// Start the book loan timer.
-	
-
+	book.setLoanTime();
 }
 
 // Changes book patron information and calls returnBookToLibraryTable()
 function returnBookToLibrary(e){
 	e.preventDefault();
 	// check if return button was clicked, otherwise do nothing.
+	if (e.target.classList.contains('return')) {
+		// Call removeBookFromPatronTable()
+		const parentTable = e.target.parentElement.parentElement.parentElement;
+		const rowToRemove = e.target.parentElement.parentElement;
+		parentTable.removeChild(rowToRemove);
+		const bookIdToRemove = e.target.parentElement.parentElement.children[0].textContent;
 
-	// Call removeBookFromPatronTable()
-
-
-	// Change the book object to have a patron of 'null'
-
-
+		// get the correct book object to return from libraryBooks
+		let i = 0;
+		let length = libraryBooks.length;
+		while (i < length) {
+			const book = libraryBooks[i]
+			if (book.bookId == bookIdToRemove) {
+				// Change the book object to have a patron of 'null'
+				book.patron = null;
+				removeBookFromPatronTable(book)
+				break;
+			}
+			i  = i + 1;
+		}
+	}
 }
 
 // Creates and adds a new patron
@@ -208,8 +225,50 @@ function displayBookInfo(book) {
 // Adds a book to a patron's book list with a status of 'Within due date'. 
 // (don't forget to add a 'return' button).
 function addBookToPatronLoans(book) {
-	// Add code here
+	
+	// strong tag
+	const strongTag = document.createElement('strong');
 
+	// span tag with class return
+	const green = document.createElement('span');
+	green.className = 'green';
+
+	// button tag with class return
+	const button = document.createElement('button');
+	button.className = 'return';
+	button.textContent = 'return';
+	
+	// create the DOM elemlents
+	const tableRow = document.createElement('tr');
+	const bookIdEntry = document.createElement('td');
+	const bookTitleEntry = document.createElement('td');
+	const statusEntry = document.createElement('td');
+	const returnEntry = document.createElement('td');
+
+	// append the text node to the DOM
+	bookIdEntry.appendChild(document.createTextNode(book.bookId));
+	bookTitleEntry.appendChild(strongTag);
+	strongTag.appendChild(document.createTextNode(book.title));
+	statusEntry.appendChild(green);
+	green.appendChild(document.createTextNode('Within due date'));
+	returnEntry.appendChild(button);
+	tableRow.appendChild(bookIdEntry);
+	tableRow.appendChild(bookTitleEntry);
+	tableRow.appendChild(statusEntry);
+	tableRow.appendChild(returnEntry);
+
+	// find the correct table to add to
+	let i = 0;
+	let allChildren = patronEntries.children;
+	let length = allChildren.length;
+	while (i < length) {
+		// if find the right part of the table, append the tableRow to it
+		if (allChildren[i].children[1].children[0].textContent == book.patron.cardNumber) {
+			allChildren[i].children[3].appendChild(tableRow);
+			break;
+		}
+		i = i + 1;
+	}
 }
 
 // Adds a new patron with no books in their table to the DOM, including name, card number,
@@ -223,7 +282,37 @@ function addNewPatronEntry(patron) {
 // Removes book from patron's book table and remove patron card number from library book table
 function removeBookFromPatronTable(book) {
 	// Add code here
+	// create the DOM elemlents
+	const strongTag = document.createElement('strong');
+	const tableRow = document.createElement('tr');
+	const bookIdEntry = document.createElement('td');
+	const bookTitleEntry = document.createElement('td');
+	const patronCardNumberEntry = document.createElement('td');
+	const bookID = document.createTextNode(book.bookId);
+	const bookTitle = document.createTextNode(book.title);
 
+	// append the text node to the DOM
+	bookIdEntry.appendChild(bookID);
+	bookTitleEntry.appendChild(strongTag);
+	strongTag.appendChild(bookTitle);
+
+	// append the elemnts to the tableRow
+	tableRow.appendChild(bookIdEntry);
+	tableRow.appendChild(bookTitleEntry);
+	tableRow.appendChild(patronCardNumberEntry);
+
+	// append the new table entry to the correct position
+	const position = book.bookId;
+	if (position >= numberOfBooks) {
+		bookTable.appendChild(tableRow);
+	} else {
+		// remove the original row
+		const parent = bookTable.firstElementChild.children[position+1].parentElement;
+		const child = bookTable.firstElementChild.children[position+1];
+		parent.removeChild(child);
+		// append to the new table
+		bookTable.firstElementChild.children[position+1].before(tableRow);
+	}
 }
 
 // Set status to red 'Overdue' in the book's patron's book table.
