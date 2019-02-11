@@ -511,7 +511,7 @@ function removeFromBookTable (bookId) {
 		const childNode = bookTable.firstElementChild.children[i];
 		const childNodeBookId = childNode.children[0].textContent;
 		if (bookId == childNodeBookId) {
-			bookTable.firstElementChild.removeChild(childNode);
+			bookTable.firstElementChild.removeChild(childNode); break;
 		}
 		i += 1
 	}
