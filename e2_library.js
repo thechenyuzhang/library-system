@@ -541,7 +541,6 @@ function removePatronInLibrary (e) {
 					parentNode.removeChild(childNode);
 					// udpate the counter
 					numberOfPatrons -= 1;
-					// TODO update the patrons array
 					updatePatronArray(patronCardNumber);
 					break;
 				}

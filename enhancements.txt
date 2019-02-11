@@ -1,19 +1,27 @@
-Enhancement 1: 
-- We can remove books from the library system given the bookID. We can only remove books that is not currently loaned out.
-We will generate a pop up alert if the book has been loaned out. e.g. "Cannot remove the book with id 0 because it has been loaned out to the patron with card number 0"
-- if the book number is invalid, i.e. the book has already been removed or doesn't exist, pop up error message on screen
-- bookkeeping with numberOfBooks and libraryBooks variables, delete the row from the books in library table
-- The enhancement can be found at the bottom of the web page.
-- In HTML, I added a form with a button in line ???
+** Enhancement 1: Remove Books
+- I added a button at the bottom of the page to remove books in the library system.
+- I create a new form in e2_library.html file from line 167 - line 172.
+- In e2.library.js file, I added three functions (removeBookInLibrary, removeFromlibraryBooks and removeFromBookTable) from line 456 to line 518.
+- Here is a short description of what the button should do.
+    - Given the bookId, we can remove books from the library system.
+    - We can only remove books that is not currently loaned out.
+    - We will generate a pop up alert if the book that you are removing has currently been loaned out.
+      e.g. "Cannot remove the book with id 0 because it has been loaned out to the patron with card number 0"
+    - If the book number is invalid, i.e. the book has already been removed or doesn't exist, pop up error message on screen
+    - Bookkeeping with numberOfBooks and libraryBooks variables, delete the row from the books in library table
+    - If the book that we are trying to remove doens't exist, pop up a error message.
 
+** Enhancement 2: Remove Patron
+- I added a button at the bottom of the page to remove patrons in the library system.
+- I create a new form in e2_library.html file from line 174 - line 179.
+- In e2.library.js file, I added two functions (removePatronInLibrary and updatePatronArray) from line 520 to line 566.
+- Here is a short description of what the button should do.
+    - Given the patron's card number, we can remove patron from the library system.
+    - If we are trying to remove a patron who has books that he/she hasn't returned yet, we pop up a error message.
+    - If the patron that we are going to remove doesn't exist, pop up the error window. 
 
--- remove patron
--- if patron has books that he/she hasn't returned yet, we pop up a error message
--- we can only remove patron whose books on loan is empty i.e. they have returned all books
-
-
-2. an extend button that gives 3 more seconds to the book that is due. Change the status to green. 
-
+Future Work:
 ??? update the Book Info section when loading out a book
-??? In the loanBookToPatron(e) function call, when we add to the patron's book table, do we also need to update the libraryBooks? Patron card number specifically? I am asking because it is not mentioned in the comment of this function. 
+??? In the loanBookToPatron(e) function call, when we add to the patron's book table, do we also need to update the libraryBooks?
+Patron card number specifically? I am asking because it is not mentioned in the comment of this function. 
 
