@@ -132,6 +132,10 @@ function loanBookToPatron(e) {
 
 	// Start the book loan timer.
 	book.setLoanTime();
+
+	// update patron card number
+	updatePatronCardNum(book);
+
 }
 
 // Changes book patron information and calls returnBookToLibraryTable()
@@ -165,11 +169,12 @@ function returnBookToLibrary(e){
 function addNewPatron(e) {
 	e.preventDefault();
 
-	// Add a new patron to global array
-
+	// Add a new patron to global array - patrons
+	const newPatron = new Patron(document.querySelector('#newPatronName').value);
+	patrons.push(newPatron);
 
 	// Call addNewPatronEntry() to add patron to the DOM
-
+	addNewPatronEntry(newPatron);
 }
 
 // Gets book info and then displays
@@ -177,9 +182,19 @@ function getBookInfo(e) {
 	e.preventDefault();
 
 	// Get correct book
-
-	// Call displayBookInfo()	
-
+	const bookId = e.target.querySelector('#bookInfoId').value;
+	let i = 0;
+	let length = libraryBooks.length;
+	while (i < length) {
+		const book = libraryBooks[i]
+		if (book.bookId == bookId) {
+			displayBookInfo(book);
+			// Call displayBookInfo
+			displayBookInfo(book);
+			break;
+		}
+		i  = i + 1;
+	}
 }
 
 
@@ -212,14 +227,27 @@ function addBookToLibraryTable(book) {
 	tableRow.appendChild(patronCardNumberEntry);
 	
 	// append the new table entry to the bookTable
-	bookTable.appendChild(tableRow);
+	bookTable.firstElementChild.appendChild(tableRow);
 }
 
 
 // Displays deatiled info on the book in the Book Info Section
 function displayBookInfo(book) {
 	// Add code here
+	const bookInfoList = document.querySelector('#bookInfo').children;
+	// update the Book ID
+	// if Book ID is the same, do nothing
+	const oldBookId = bookInfoList[0].children[0].textContent;
 
+	bookInfoList[0].children[0].textContent = book.bookId;
+	bookInfoList[1].children[0].textContent = book.title;
+	bookInfoList[2].children[0].textContent = book.author;
+	bookInfoList[3].children[0].textContent = book.genre;
+	if (book.patron == null) {
+		bookInfoList[4].children[0].textContent = 'N/A';
+	} else {
+		bookInfoList[4].children[0].textContent = book.patron.name;
+	}
 }
 
 // Adds a book to a patron's book list with a status of 'Within due date'. 
@@ -264,7 +292,7 @@ function addBookToPatronLoans(book) {
 	while (i < length) {
 		// if find the right part of the table, append the tableRow to it
 		if (allChildren[i].children[1].children[0].textContent == book.patron.cardNumber) {
-			allChildren[i].children[3].appendChild(tableRow);
+			allChildren[i].children[3].children[0].appendChild(tableRow);
 			break;
 		}
 		i = i + 1;
@@ -276,6 +304,53 @@ function addBookToPatronLoans(book) {
 function addNewPatronEntry(patron) {
 	// Add code here
 
+	// build the DOM
+	const divTag = document.createElement('div');
+	divTag.className = 'patron';
+	const pNameTag = document.createElement('p');
+	pNameTag.textContent = 'Name: '; 
+	const pCareNumberTag = document.createElement('p');
+	pCareNumberTag.textContent = 'Card Number: '; 
+	const h4Tag = document.createElement('h4');
+	const spanPNameTag = document.createElement('span');
+	spanPNameTag.className = 'bold';
+	spanPNameTag.textContent = patron.name.value;
+	pNameTag.appendChild(spanPNameTag);
+
+	const spanPCareNumberTag = document.createElement('span');
+	spanPCareNumberTag.className = 'bold';
+	spanPCareNumberTag.textContent = patron.cardNumber;
+	pCareNumberTag.appendChild(spanPCareNumberTag);
+
+	h4Tag.textContent = 'Books on loan:';
+
+	const table = document.createElement('table');
+	table.className = 'patronLoansTable';
+	const tbodyTag = document.createElement('tbody');
+	const trTag = document.createElement('tr');
+	const thTagBookID = document.createElement('th');
+	thTagBookID.textContent = 'BookID';
+	const thTagTitle = document.createElement('th');
+	thTagTitle.textContent = 'Title';
+	const thTagStatus = document.createElement('th');
+	thTagStatus.textContent = 'Status';
+	const thTagReturn = document.createElement('th');
+	thTagReturn.textContent = 'Return';
+
+	table.appendChild(tbodyTag);
+	tbodyTag.appendChild(trTag);
+	trTag.appendChild(thTagBookID);
+	trTag.appendChild(thTagTitle);
+	trTag.appendChild(thTagStatus);
+	trTag.appendChild(thTagReturn);
+
+	divTag.appendChild(pNameTag);
+	divTag.appendChild(pCareNumberTag);
+	divTag.appendChild(h4Tag);
+	divTag.appendChild(table);
+	
+	// finally, add the the patronEntries
+	patronEntries.appendChild(divTag);
 }
 
 
@@ -303,21 +378,71 @@ function removeBookFromPatronTable(book) {
 
 	// append the new table entry to the correct position
 	const position = book.bookId;
-	if (position >= numberOfBooks) {
-		bookTable.appendChild(tableRow);
-	} else {
-		// remove the original row
-		const parent = bookTable.firstElementChild.children[position+1].parentElement;
-		const child = bookTable.firstElementChild.children[position+1];
-		parent.removeChild(child);
-		// append to the new table
-		bookTable.firstElementChild.children[position+1].before(tableRow);
-	}
+	
+	// remove the original row
+	const parent = bookTable.firstElementChild.children[position+1].parentElement;
+	const child = bookTable.firstElementChild.children[position+1];
+	// append to the new table
+	bookTable.firstElementChild.children[position+1].before(tableRow);
+	parent.removeChild(child);
 }
 
 // Set status to red 'Overdue' in the book's patron's book table.
 function changeToOverdue(book) {
 	// Add code here
-
+	// TODO
+	// find the patron how has the current book
+	let i = 0;
+	let allPatrons = document.querySelector('#patrons').children;
+	while (i < numberOfPatrons) {
+		const eachPatron = allPatrons[i].children[3].children[0];
+		const numBooks = eachPatron.childElementCount; // including the header
+		if (numBooks > 1) {
+			// if this patron actually borrowed book(s)
+			let c = 1;
+			while (c < numBooks) {
+				// check bookId
+				if (eachPatron.children[c].children[0].textContent == book.bookId) {
+					let status = eachPatron.children[c].children[2].children[0];
+					status.className = 'red';
+					status.textContent = 'Overdue';
+				}
+				c += 1;
+			}
+		}
+		i += 1;
+	}
 }
 
+// update patron card number for a book that has been recently loaned out
+function updatePatronCardNum(book) {
+	// create the DOM elemlents
+	const strongTag = document.createElement('strong');
+	const tableRow = document.createElement('tr');
+	const bookIdEntry = document.createElement('td');
+	const bookTitleEntry = document.createElement('td');
+	const patronCardNumberEntry = document.createElement('td');
+	const bookID = document.createTextNode(book.bookId);
+	const bookTitle = document.createTextNode(book.title);
+
+	// append the text node to the DOM
+	bookIdEntry.appendChild(bookID);
+	bookTitleEntry.appendChild(strongTag);
+	strongTag.appendChild(bookTitle);
+	patronCardNumberEntry.appendChild(document.createTextNode(book.patron.cardNumber));
+
+	// append the elemnts to the tableRow
+	tableRow.appendChild(bookIdEntry);
+	tableRow.appendChild(bookTitleEntry);
+	tableRow.appendChild(patronCardNumberEntry);
+
+	// append the new table entry to the correct position
+	const position = book.bookId;
+
+	// remove the original row
+	const parent = bookTable.firstElementChild.children[position+1].parentElement;
+	const child = bookTable.firstElementChild.children[position+1];
+	// append to the new table and remove the old entry
+	bookTable.firstElementChild.children[position+1].before(tableRow);
+	parent.removeChild(child);
+}
