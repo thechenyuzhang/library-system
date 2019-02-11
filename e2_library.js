@@ -77,6 +77,12 @@ const bookInfo = document.querySelector('#bookInfo')
 /* Full patrons entries element */
 const patronEntries = document.querySelector('#patrons')
 
+// remove book in library element
+const removeBookEntries = document.querySelector('#removeBookForm');
+
+// remove patron in library element
+const removePatronEntries = document.querySelector('#removePatronForm');
+
 /* Event listeners for button submit and button click */
 
 bookAddForm.addEventListener('submit', addNewBookToBookList);
@@ -85,8 +91,9 @@ patronAddForm.addEventListener('submit', addNewPatron)
 bookInfoForm.addEventListener('submit', getBookInfo);
 
 /* Listen for click patron entries - will have to check if it is a return button in returnBookToLibrary */
-patronEntries.addEventListener('click', returnBookToLibrary)
-
+patronEntries.addEventListener('click', returnBookToLibrary);
+removeBookEntries.addEventListener('click', removeBookInLibrary);
+removePatronEntries.addEventListener('click', removePatronInLibrary);
 /*-----------------------------------------------------------*/
 /* End of starter code - do *not* edit the code above. */
 /*-----------------------------------------------------------*/
@@ -314,7 +321,7 @@ function addNewPatronEntry(patron) {
 	const h4Tag = document.createElement('h4');
 	const spanPNameTag = document.createElement('span');
 	spanPNameTag.className = 'bold';
-	spanPNameTag.textContent = patron.name.value;
+	spanPNameTag.textContent = patron.name;
 	pNameTag.appendChild(spanPNameTag);
 
 	const spanPCareNumberTag = document.createElement('span');
@@ -390,7 +397,6 @@ function removeBookFromPatronTable(book) {
 // Set status to red 'Overdue' in the book's patron's book table.
 function changeToOverdue(book) {
 	// Add code here
-	// TODO
 	// find the patron how has the current book
 	let i = 0;
 	let allPatrons = document.querySelector('#patrons').children;
@@ -445,4 +451,117 @@ function updatePatronCardNum(book) {
 	// append to the new table and remove the old entry
 	bookTable.firstElementChild.children[position+1].before(tableRow);
 	parent.removeChild(child);
+}
+
+function removeBookInLibrary (e) {
+	e.preventDefault();
+	// check if return button was clicked, otherwise do nothing.
+	if (e.target.classList.contains('removeBook')) {
+		const bookId = document.querySelector('#removeBookId').value;
+		// go to the bookTable
+		let i = 1;
+		const length = numberOfBooks;
+		let found = false;
+		while (i <= length) {
+			const entryBookId = bookTable.firstElementChild.children[i].children[0].textContent;
+			const bookIdString = document.querySelector('#removeBookId').value
+			const bookId = parseInt(bookIdString);
+			if (entryBookId == bookId) {
+				found = true;
+				// check whether the book has been loaned out or not
+				const patronCardNumber = bookTable.firstElementChild.children[i].children[2].textContent.replace(/\s/g, '');
+				if (patronCardNumber == "") {
+					// update the bookTable
+					removeFromBookTable(bookId);
+					// decrement the counter
+					numberOfBooks -= 1;
+					// remove the book from the libraryBooks
+					removeFromlibraryBooks(bookId);
+				} else {
+					window.alert("Cannot remove the book with id " + bookIdString + " because it has been loaned out to the patron with card number " + patronCardNumber);
+				}
+				break;
+			}
+			i += 1;
+		}
+		if (found == false) {
+			window.alert("Book ID is invalid");
+		}
+	}
+}
+
+function removeFromlibraryBooks(bookId) {
+	// loop through the array and remove the book with id bookId
+	let i = 0;
+	let length = libraryBooks.length;
+	while (i < length) {
+		if (libraryBooks[i].bookId == bookId) {
+			libraryBooks.splice(i,1);
+			break;
+		}
+		i += 1
+	}
+}
+
+function removeFromBookTable (bookId) {
+	let i = 1;
+	let length = numberOfBooks;
+	while (i <= length) {
+		// find the child node to remove from the table
+		const childNode = bookTable.firstElementChild.children[i];
+		const childNodeBookId = childNode.children[0].textContent;
+		if (bookId == childNodeBookId) {
+			bookTable.firstElementChild.removeChild(childNode);
+		}
+		i += 1
+	}
+}
+
+function removePatronInLibrary (e) {
+	e.preventDefault();
+	// check if return button was clicked, otherwise do nothing.
+	if (e.target.classList.contains('removePatron')) {
+		// patrons
+		const patronCardNumber = document.querySelector('#removePatronId').value; // user input value
+		const patronsTable = document.querySelector('#patrons').children;
+		const length = patronsTable.length;
+		let found = false;
+		let i = 0;
+		// upda the table
+		while (i < length) {
+			const cardNumber = patronsTable[i].children[1].children[0].textContent; // table value
+			if (patronCardNumber == cardNumber) {
+				found = true;
+				if (patronsTable[i].children[3].children[0].children.length > 1) {
+					// it means that the patron current have books that haven't returned
+					window.alert("Cannot delete this patron because he/she has books that haven't returned yet.");
+				} else {
+					const childNode = patronsTable[i];
+					const parentNode = document.querySelector('#patrons');
+					parentNode.removeChild(childNode);
+					// udpate the counter
+					numberOfPatrons -= 1;
+					// TODO update the patrons array
+					updatePatronArray(patronCardNumber);
+					break;
+				}
+			}
+			i += 1
+		}
+		if (found == false) {
+			window.alert("Please input a valid card number.");
+		}
+	}
+}
+
+function updatePatronArray(patronCardNumber) {
+	let i = 0;
+	let length = patrons.length;
+	while (i < length) {
+		if (patrons[i].cardNumber == patronCardNumber) {
+			patrons.splice(i,1);
+			break;
+		}
+		i += 1
+	}
 }
