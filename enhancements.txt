@@ -19,9 +19,3 @@
     - Given the patron's card number, we can remove patron from the library system.
     - If we are trying to remove a patron who has books that he/she hasn't returned yet, we pop up a error message.
     - If the patron that we are going to remove doesn't exist, pop up the error window. 
-
-Future Work:
-??? update the Book Info section when loading out a book
-??? In the loanBookToPatron(e) function call, when we add to the patron's book table, do we also need to update the libraryBooks?
-Patron card number specifically? I am asking because it is not mentioned in the comment of this function. 
-
