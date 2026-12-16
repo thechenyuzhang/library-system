@@ -131,13 +131,16 @@ function loanBookToPatron(e) {
 	const book = libraryBooks.find(function(element) {return element.bookId == bookId;});
 	const patron = patrons.find(function(element) {return element.cardNumber == cardNumber;});
 
+	if (!bookId.trim() || !cardNumber.trim() || !book || !patron || book.patron) return;
+
 	// Add patron to the book's patron property
 	book.patron = patron;
 
 	// Add book to the patron's book table in the DOM by calling addBookToPatronLoans()
 	addBookToPatronLoans(book);
 
-	// Start the book loan timer.
+	// Cancel a previous loan's deadline when the same copy is checked out again.
+	book.dueAt = Date.now() + 3000;
 	book.setLoanTime();
 
 	// update patron card number
@@ -396,11 +399,12 @@ function removeBookFromPatronTable(book) {
 
 // Set status to red 'Overdue' in the book's patron's book table.
 function changeToOverdue(book) {
+	if (!book.patron || Date.now() < book.dueAt) return;
 	// Add code here
 	// find the patron how has the current book
 	let i = 0;
 	let allPatrons = document.querySelector('#patrons').children;
-	while (i < numberOfPatrons) {
+	while (i < allPatrons.length) {
 		const eachPatron = allPatrons[i].children[3].children[0];
 		const numBooks = eachPatron.childElementCount; // including the header
 		if (numBooks > 1) {
