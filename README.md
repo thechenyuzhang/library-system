@@ -1,34 +1,30 @@
-# Library circulation desk
+# Library circulation · Whose deadline just expired?
 
-This vanilla JavaScript exercise models a small library. A book has at most one borrower. The catalog and the borrower’s loan table should always tell the same story.
+I used a three-second loan period to make an awkward state problem visible in a single browser session. If one reader returns a book and someone else immediately borrows it, an old timer can wake up during the new loan.
 
 ![Library after returning a loan](docs/previews/circulation.png)
 
-## Check the two views after every action
+## Two borrowers, one copy
 
-| Action | Catalog | Borrower table |
-|---|---|---|
-| Loan an available copy | Mark the book as borrowed | Add one loan |
-| Try to loan the same copy again | Keep the original borrower | Add nothing |
-| Return it | Make the copy available | Remove only that loan |
-| Let another loan expire | Keep that copy on loan | Mark it overdue |
+| Proposed sequence for book 1 | Expected display |
+|---|---|
+| 0 s · Card 1 borrows the book | One loan for card 1 |
+| 1 s · Return it | Available again |
+| 2 s · Card 0 borrows it | One new loan due at 5 s |
+| 3 s · First timer fires | The new loan is still current |
+| 5 s · Second timer fires | The new loan becomes overdue |
 
-The last row is the subtle case. Returning one book should leave the deadline of another book intact. The short timeout makes both behaviors observable in one session.
+[Checkout](e2_library.js#L124-L149) writes a new `dueAt` timestamp. [The overdue handler](e2_library.js#L401-L421) checks the current borrower and deadline when a callback fires. This lets an obsolete timer return without changing the new row.
 
-## Implementation
+The sequence above is a proposed regression test. In the separate Chromium walkthrough, a valid loan added one row, duplicate and unknown books added none, and returning the new loan left the original loan to expire.
 
-Open [the page](e2_library.html) and inspect [the handlers](e2_library.js). The example begins with three books, two patrons and an active loan. The accelerated deadline is three seconds. Reloading resets the in-memory state.
-
-At the circulation desk, loan book 1 to card 1. Try to loan it again to card 0, then return it. Wait three seconds and inspect the original loan. Use [the stylesheet](e2_style.css) to trace the overdue indicator.
-
-## Run locally
+<details>
+<summary>Repeat the circulation desk walkthrough</summary>
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-## Verification and limits
+Open [e2_library.html](e2_library.html) at `http://127.0.0.1:8000/e2_library.html`. Start with three books, two patrons and one loan. Lend book 1 to card 1, try lending it again to card 0 and return it. Compare the catalog with the borrowers' tables. [The stylesheet](e2_style.css) determines the overdue color. Reloading resets the in-memory state.
 
-In Chromium, the valid loan created one extra row. The duplicate and unknown book added none. Returning the new loan left one original loan, which changed to overdue.
-
-To extend the exercise, test a return just before expiry and verify that a stale timer cannot mark a later loan of the same book overdue.
+</details>
